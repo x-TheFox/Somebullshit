@@ -1,0 +1,182 @@
+package com.bank.app;
+
+import com.bank.model.Account;
+import com.bank.model.Address;
+import com.bank.model.Bank;
+import com.bank.model.Customer;
+import com.bank.model.Transaction;
+import com.bank.util.Status;
+import java.util.Scanner;
+
+public class BankApp {
+
+    public static void main(String[] args) {
+        Bank bank = new Bank("Java Bank");
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println();
+            System.out.println("========== JAVA BANK ==========");
+            System.out.println("1. Add Customer");
+            System.out.println("2. Open Savings Account");
+            System.out.println("3. Open Current Account");
+            System.out.println("4. Deposit");
+            System.out.println("5. Withdraw");
+            System.out.println("6. Transfer");
+            System.out.println("7. Show Mini Statement");
+            System.out.println("8. Show All Accounts");
+            System.out.println("9. Apply Monthly Interest");
+            System.out.println("10. Close Account");
+            System.out.println("0. Exit");
+
+            int choice = readInt(sc, "Enter choice: ");
+            switch (choice) {
+                case 1: addCustomer(sc, bank); break;
+                case 2: openSavings(sc, bank); break;
+                case 3: openCurrent(sc, bank); break;
+                case 4: deposit(sc, bank); break;
+                case 5: withdraw(sc, bank); break;
+                case 6: transfer(sc, bank); break;
+                case 7: miniStatement(sc, bank); break;
+                case 8: bank.displayAllAccounts(); break;
+                case 9: applyInterest(bank); break;
+                case 10: closeAccount(sc, bank); break;
+                case 0:
+                    System.out.println("Thank you for banking with Java Bank. Goodbye.");
+                    return;
+                default:
+                    System.out.println("Invalid choice, try again.");
+            }
+        }
+    }
+
+    static void addCustomer(Scanner sc, Bank bank) {
+        String name = readText(sc, "Name: ");
+        String phone = readText(sc, "Phone (10 digits): ");
+        String email = readText(sc, "Email (gmail only): ");
+        String street = readText(sc, "Street: ");
+        String city = readText(sc, "City: ");
+        String state = readText(sc, "State: ");
+        String pincode = readText(sc, "Pincode (6 digits): ");
+        Customer cust = new Customer(name, phone, email, new Address(street, city, state, pincode));
+        int st = bank.addCustomer(cust);
+        if (st == Status.SUCCESS) System.out.println("Customer registered. ID: " + cust.getCustomerId());
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void openSavings(Scanner sc, Bank bank) {
+        int custId = readInt(sc, "Customer ID: ");
+        double opening = readDouble(sc, "Opening balance: ");
+        int st = bank.openSavingsAccount(custId, opening);
+        printResult(st, bank);
+    }
+
+    static void openCurrent(Scanner sc, Bank bank) {
+        int custId = readInt(sc, "Customer ID: ");
+        double opening = readDouble(sc, "Opening balance: ");
+        int st = bank.openCurrentAccount(custId, opening);
+        printResult(st, bank);
+    }
+
+    static void deposit(Scanner sc, Bank bank) {
+        int accNo = readInt(sc, "Account number: ");
+        double amt = readDouble(sc, "Amount: ");
+        int st = bank.deposit(accNo, amt);
+        if (st == Status.SUCCESS) System.out.printf("Deposit done. New balance: %.2f%n", bank.findAccount(accNo).getBalance());
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void withdraw(Scanner sc, Bank bank) {
+        int accNo = readInt(sc, "Account number: ");
+        double amt = readDouble(sc, "Amount: ");
+        int st = bank.withdraw(accNo, amt);
+        if (st == Status.SUCCESS) System.out.printf("Withdrawal done. New balance: %.2f%n", bank.findAccount(accNo).getBalance());
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void transfer(Scanner sc, Bank bank) {
+        int fromNo = readInt(sc, "From account: ");
+        int toNo = readInt(sc, "To account: ");
+        double amt = readDouble(sc, "Amount: ");
+        int st = bank.transfer(fromNo, toNo, amt);
+        if (st == Status.SUCCESS) {
+            System.out.printf("Transfer done. ACC %d balance: %.2f | ACC %d balance: %.2f%n",
+                    fromNo, bank.findAccount(fromNo).getBalance(), toNo, bank.findAccount(toNo).getBalance());
+        } else {
+            System.out.println(Status.getMessage(st));
+        }
+    }
+
+    static void miniStatement(Scanner sc, Bank bank) {
+        int accNo = readInt(sc, "Account number: ");
+        Account acc = bank.findAccount(accNo);
+        if (acc == null) {
+            System.out.println(Status.getMessage(Status.ACCOUNT_NOT_FOUND));
+            return;
+        }
+        Transaction[] txns = acc.getLastTransactions(5);
+        System.out.println("-------- MINI STATEMENT: ACC " + accNo + " --------");
+        if (txns.length == 0) {
+            System.out.println("No transactions yet.");
+            return;
+        }
+        printTxnHeader();
+        for (Transaction t : txns) printTxnRow(t);
+        System.out.printf("Current balance: %.2f%n", acc.getBalance());
+    }
+
+    static void applyInterest(Bank bank) {
+        int n = bank.applyMonthlyInterest();
+        System.out.println(n + " account(s) received monthly interest.");
+    }
+
+    static void closeAccount(Scanner sc, Bank bank) {
+        int accNo = readInt(sc, "Account number: ");
+        int st = bank.closeAccount(accNo);
+        if (st == Status.SUCCESS) System.out.println("Account " + accNo + " closed.");
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void printResult(int st, Bank bank) {
+        if (st == Status.SUCCESS) System.out.println("Account opened: " + bank.getLastCreatedAccount());
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void printTxnHeader() {
+        System.out.printf("%-7s %-12s %11s %13s  %-19s %s%n", "TxnID", "Type", "Amount", "Bal After", "Date & Time", "Remark");
+    }
+
+    static void printTxnRow(Transaction t) {
+        System.out.printf("%-7d %-12s %11.2f %13.2f  %-19s %s%n",
+                t.getTxnId(), Transaction.typeName(t.getType()), t.getAmount(), t.getBalanceAfter(), t.getTimestamp(), t.getRemark());
+    }
+
+    static int readInt(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = sc.nextLine().trim();
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid whole number.");
+            }
+        }
+    }
+
+    static double readDouble(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = sc.nextLine().trim();
+            try {
+                return Double.parseDouble(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+
+    static String readText(Scanner sc, String prompt) {
+        System.out.print(prompt);
+        return sc.nextLine().trim();
+    }
+}

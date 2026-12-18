@@ -14,6 +14,7 @@ public abstract class Account implements Reportable {
     private final Customer owner;
     private double balance;
     private boolean active;
+    private boolean frozen;
     private final Transaction[] transactions = new Transaction[MAX_TXN];
     private int txnCount = 0;
 
@@ -39,6 +40,12 @@ public abstract class Account implements Reportable {
 
     public boolean isActive() { return active; }
 
+    public boolean isFrozen() { return frozen; }
+
+    public void freeze() { frozen = true; }
+
+    public void unfreeze() { frozen = false; }
+
     public int getTxnCount() { return txnCount; }
 
     public int deposit(double amount) {
@@ -47,6 +54,7 @@ public abstract class Account implements Reportable {
 
     public int deposit(double amount, String remark) {
         if (!active) return Status.ACCOUNT_CLOSED;
+        if (frozen) return Status.ACCOUNT_FROZEN;
         if (!Validator.isPositive(amount)) return Status.INVALID_AMOUNT;
         if (amount > MAX_DEPOSIT) return Status.LIMIT_EXCEEDED;
         credit(amount, Transaction.DEPOSIT, remark);
@@ -55,6 +63,7 @@ public abstract class Account implements Reportable {
 
     public int withdraw(double amount) {
         if (!active) return Status.ACCOUNT_CLOSED;
+        if (frozen) return Status.ACCOUNT_FROZEN;
         if (!Validator.isPositive(amount)) return Status.INVALID_AMOUNT;
         if (amount > getAvailableBalance()) return Status.INSUFFICIENT_FUNDS;
         debit(amount, Transaction.WITHDRAW, "Cash withdrawal");
@@ -64,7 +73,10 @@ public abstract class Account implements Reportable {
     public int transfer(Account target, double amount) {
         if (target == null) return Status.ACCOUNT_NOT_FOUND;
         if (target == this) return Status.SAME_ACCOUNT;
-        if (!active || !target.isActive()) return Status.ACCOUNT_CLOSED;
+        if (!active) return Status.ACCOUNT_CLOSED;
+        if (frozen) return Status.ACCOUNT_FROZEN;
+        if (!target.isActive()) return Status.ACCOUNT_CLOSED;
+        if (target.isFrozen()) return Status.ACCOUNT_FROZEN;
         if (!Validator.isPositive(amount)) return Status.INVALID_AMOUNT;
         if (amount > getAvailableBalance()) return Status.INSUFFICIENT_FUNDS;
         debit(amount, Transaction.TRANSFER_OUT, "Transfer to ACC " + target.accountNumber);
@@ -128,7 +140,8 @@ public abstract class Account implements Reportable {
     }
 
     private String statusLabel() {
-        return active ? "Active" : "Closed";
+        if (!active) return "Closed";
+        return frozen ? "Active (Frozen)" : "Active";
     }
 
     @Override

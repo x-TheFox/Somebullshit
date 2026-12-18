@@ -26,6 +26,7 @@ public class SavingsAccount extends Account implements InterestBearing {
 
     @Override
     public int withdraw(double amount) {
+        if (isFrozen()) return Status.ACCOUNT_FROZEN;
         if (amount > MAX_WITHDRAW_PER_TXN) return Status.LIMIT_EXCEEDED;
         return super.withdraw(amount);
     }
@@ -38,6 +39,7 @@ public class SavingsAccount extends Account implements InterestBearing {
     @Override
     public int addInterest() {
         if (!isActive()) return Status.ACCOUNT_CLOSED;
+        if (isFrozen()) return Status.ACCOUNT_FROZEN;
         credit(calculateInterest(), Transaction.INTEREST, "Monthly interest");
         return Status.SUCCESS;
     }

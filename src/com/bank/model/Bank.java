@@ -55,6 +55,16 @@ public class Bank {
         return Status.SUCCESS;
     }
 
+    public int openFixedDeposit(int customerId, double opening, int tenureMonths) {
+        Customer cust = findCustomer(customerId);
+        if (cust == null) return Status.CUSTOMER_NOT_FOUND;
+        if (tenureMonths <= 0) return Status.INVALID_INPUT;
+        if (opening < FixedDepositAccount.MIN_OPENING) return Status.BELOW_MIN_OPENING;
+        if (countAccountsOf(customerId) >= MAX_ACCOUNTS_PER_CUSTOMER) return Status.LIMIT_EXCEEDED;
+        addAccount(new FixedDepositAccount(cust, opening, tenureMonths));
+        return Status.SUCCESS;
+    }
+
     private void addAccount(Account a) {
         if (accountCount == accounts.length) expandAccounts();
         accounts[accountCount++] = a;
@@ -91,6 +101,22 @@ public class Bank {
         Account acc = findAccount(accNo);
         if (acc == null) return Status.ACCOUNT_NOT_FOUND;
         return acc.close();
+    }
+
+    public int freezeAccount(int accNo) {
+        Account acc = findAccount(accNo);
+        if (acc == null) return Status.ACCOUNT_NOT_FOUND;
+        if (!acc.isActive()) return Status.ACCOUNT_CLOSED;
+        acc.freeze();
+        return Status.SUCCESS;
+    }
+
+    public int unfreezeAccount(int accNo) {
+        Account acc = findAccount(accNo);
+        if (acc == null) return Status.ACCOUNT_NOT_FOUND;
+        if (!acc.isActive()) return Status.ACCOUNT_CLOSED;
+        acc.unfreeze();
+        return Status.SUCCESS;
     }
 
     public int countAccountsOf(int customerId) {
@@ -139,8 +165,9 @@ public class Bank {
         System.out.printf("%-9s %-13s %-20s %12s  %-8s%n", "AccNo", "Type", "Owner", "Balance", "Status");
         for (int i = 0; i < accountCount; i++) {
             Account acc = accounts[i];
+            String status = !acc.isActive() ? "Closed" : (acc.isFrozen() ? "Frozen" : "Active");
             System.out.printf("%-9d %-13s %-20s %12.2f  %-8s%n",
-                    acc.getAccountNumber(), acc.getAccountType(), acc.getOwner().getName(), acc.getBalance(), acc.isActive() ? "Active" : "Closed");
+                    acc.getAccountNumber(), acc.getAccountType(), acc.getOwner().getName(), acc.getBalance(), status);
         }
     }
 

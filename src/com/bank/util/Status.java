@@ -16,6 +16,7 @@ public final class Status {
     public static final int NON_ZERO_BALANCE = 9;
     public static final int DUPLICATE = 10;
     public static final int INVALID_INPUT = 11;
+    public static final int ACCOUNT_FROZEN = 12;
 
     public static String getMessage(int code) {
         switch (code) {
@@ -31,6 +32,7 @@ public final class Status {
             case NON_ZERO_BALANCE:   return "Account cannot be closed while its balance is not zero";
             case DUPLICATE:          return "Customer with the same phone number already exists";
             case INVALID_INPUT:      return "Input value is invalid";
+            case ACCOUNT_FROZEN:     return "Account is frozen";
             default:                 return "Unknown error";
         }
     }

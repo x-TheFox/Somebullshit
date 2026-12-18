@@ -4,6 +4,7 @@ import com.bank.model.Account;
 import com.bank.model.Address;
 import com.bank.model.Bank;
 import com.bank.model.Customer;
+import com.bank.model.FixedDepositAccount;
 import com.bank.model.Transaction;
 import com.bank.util.Status;
 import java.util.Scanner;
@@ -27,6 +28,9 @@ public class BankApp {
             System.out.println("8. Show All Accounts");
             System.out.println("9. Apply Monthly Interest");
             System.out.println("10. Close Account");
+            System.out.println("11. Open Fixed Deposit");
+            System.out.println("12. Close Fixed Deposit");
+            System.out.println("13. Freeze / Unfreeze Account");
             System.out.println("0. Exit");
 
             int choice = readInt(sc, "Enter choice: ");
@@ -41,6 +45,9 @@ public class BankApp {
                 case 8: bank.displayAllAccounts(); break;
                 case 9: applyInterest(bank); break;
                 case 10: closeAccount(sc, bank); break;
+                case 11: openFixedDeposit(sc, bank); break;
+                case 12: closeFixedDeposit(sc, bank); break;
+                case 13: freezeOrUnfreeze(sc, bank); break;
                 case 0:
                     System.out.println("Thank you for banking with Java Bank. Goodbye.");
                     return;
@@ -134,6 +141,56 @@ public class BankApp {
         int accNo = readInt(sc, "Account number: ");
         int st = bank.closeAccount(accNo);
         if (st == Status.SUCCESS) System.out.println("Account " + accNo + " closed.");
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void openFixedDeposit(Scanner sc, Bank bank) {
+        int custId = readInt(sc, "Customer ID: ");
+        double opening = readDouble(sc, "Opening amount (min 10000): ");
+        int tenure = readInt(sc, "Tenure in months (6/12/24/36): ");
+        int st = bank.openFixedDeposit(custId, opening, tenure);
+        printResult(st, bank);
+    }
+
+    static void closeFixedDeposit(Scanner sc, Bank bank) {
+        int accNo = readInt(sc, "FD account number: ");
+        Account acc = bank.findAccount(accNo);
+        if (!(acc instanceof FixedDepositAccount)) {
+            System.out.println("That account is not a fixed deposit.");
+            return;
+        }
+        FixedDepositAccount fd = (FixedDepositAccount) acc;
+        System.out.printf("Tenure: %d months | Completed: %d | Interest earned so far: %.2f | Status: %s%n",
+                fd.getTenureMonths(), fd.getMonthsCompleted(), fd.getInterestCredited(), fd.isMatured() ? "Matured" : "Running");
+        String mode = readText(sc, "Type 'p' for premature closure, 'm' for maturity payout: ");
+        int st;
+        if (mode.equalsIgnoreCase("p")) st = fd.prematureClose();
+        else if (mode.equalsIgnoreCase("m")) st = fd.matureClose();
+        else {
+            System.out.println(Status.getMessage(Status.INVALID_INPUT));
+            return;
+        }
+        if (st == Status.SUCCESS) System.out.println("FD closed. Payout complete, balance is zero.");
+        else System.out.println(Status.getMessage(st));
+    }
+
+    static void freezeOrUnfreeze(Scanner sc, Bank bank) {
+        int accNo = readInt(sc, "Account number: ");
+        Account acc = bank.findAccount(accNo);
+        if (acc == null) {
+            System.out.println(Status.getMessage(Status.ACCOUNT_NOT_FOUND));
+            return;
+        }
+        System.out.println("Account is currently: " + (acc.isFrozen() ? "FROZEN" : "ACTIVE"));
+        String mode = readText(sc, "Type 'f' to freeze, 'u' to unfreeze: ");
+        int st;
+        if (mode.equalsIgnoreCase("f")) st = bank.freezeAccount(accNo);
+        else if (mode.equalsIgnoreCase("u")) st = bank.unfreezeAccount(accNo);
+        else {
+            System.out.println(Status.getMessage(Status.INVALID_INPUT));
+            return;
+        }
+        if (st == Status.SUCCESS) System.out.println("Account is now " + (acc.isFrozen() ? "FROZEN" : "ACTIVE"));
         else System.out.println(Status.getMessage(st));
     }
 

@@ -219,6 +219,7 @@ public class Bank {
             System.out.printf("%-9d %-13s %-20s %12.2f  %-8s%n",
                     acc.getAccountNumber(), acc.getAccountType(), acc.getOwner().getName(), acc.getBalance(), status);
         }
+        System.out.printf("%d account(s) listed | Total deposits: %.2f%n", accountCount, getTotalDeposits());
     }
 
     public void displayBankSummary() {

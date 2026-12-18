@@ -157,6 +157,7 @@ public class BankApp {
         }
         printTxnHeader();
         for (Transaction t : txns) printTxnRow(t);
+        System.out.println("---------------------------------------------");
         System.out.printf("Current balance: %.2f%n", acc.getBalance());
     }
 
@@ -209,6 +210,7 @@ public class BankApp {
         printTxnHeader();
         for (Transaction t : txns) printTxnRow(t);
         System.out.println("Total: " + txns.length + " transaction(s)");
+        System.out.println("---------------------------------------------");
     }
 
     static void exportMenu(Scanner sc, Bank bank) {

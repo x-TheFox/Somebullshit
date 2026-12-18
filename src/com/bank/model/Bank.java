@@ -37,6 +37,26 @@ public class Bank {
         return null;
     }
 
+    public Customer[] searchCustomers(String query) {
+        Customer[] hits = new Customer[customerCount];
+        int n = 0;
+        if (query != null && !query.trim().isEmpty()) {
+            String q = query.trim().toLowerCase();
+            Integer id = null;
+            if (q.matches("\\d{1,9}")) id = Integer.valueOf(q);
+            for (int i = 0; i < customerCount; i++) {
+                Customer c = customers[i];
+                boolean match = (id != null && c.getCustomerId() == id)
+                        || c.getName().toLowerCase().contains(q)
+                        || c.getPhone().contains(q);
+                if (match) hits[n++] = c;
+            }
+        }
+        Customer[] res = new Customer[n];
+        for (int i = 0; i < n; i++) res[i] = hits[i];
+        return res;
+    }
+
     public int openSavingsAccount(int customerId, double opening) {
         Customer cust = findCustomer(customerId);
         if (cust == null) return Status.CUSTOMER_NOT_FOUND;
@@ -168,6 +188,40 @@ public class Bank {
             String status = !acc.isActive() ? "Closed" : (acc.isFrozen() ? "Frozen" : "Active");
             System.out.printf("%-9d %-13s %-20s %12.2f  %-8s%n",
                     acc.getAccountNumber(), acc.getAccountType(), acc.getOwner().getName(), acc.getBalance(), status);
+        }
+    }
+
+    public void displayBankSummary() {
+        System.out.println("=============== BANK SUMMARY ===============");
+        int active = 0, frozen = 0, closed = 0;
+        double savings = 0, current = 0, fixed = 0, overdraftUsed = 0;
+        Account top = null;
+        for (int i = 0; i < accountCount; i++) {
+            Account acc = accounts[i];
+            if (!acc.isActive()) {
+                closed++;
+                continue;
+            }
+            active++;
+            if (acc.isFrozen()) frozen++;
+            if (acc instanceof CurrentAccount && acc.getBalance() < 0) overdraftUsed += -acc.getBalance();
+            if (top == null || acc.getBalance() > top.getBalance()) top = acc;
+            if (acc instanceof SavingsAccount) savings += acc.getBalance();
+            else if (acc instanceof CurrentAccount) current += acc.getBalance();
+            else if (acc instanceof FixedDepositAccount) fixed += acc.getBalance();
+        }
+        System.out.printf("%-26s : %d%n", "Total customers", customerCount);
+        System.out.printf("%-26s : %d%n", "Total accounts", accountCount);
+        System.out.printf("%-26s : %d%n", "Active accounts", active);
+        System.out.printf("%-26s : %d%n", "Frozen accounts", frozen);
+        System.out.printf("%-26s : %d%n", "Closed accounts", closed);
+        System.out.printf("%-26s : %.2f%n", "Deposits in Savings", savings);
+        System.out.printf("%-26s : %.2f%n", "Deposits in Current", current);
+        System.out.printf("%-26s : %.2f%n", "Deposits in Fixed Deposits", fixed);
+        System.out.printf("%-26s : %.2f%n", "Total deposits", savings + current + fixed);
+        System.out.printf("%-26s : %.2f%n", "Overdraft currently in use", overdraftUsed);
+        if (top != null) {
+            System.out.printf("%-26s : ACC %d (%s, %.2f)%n", "Highest balance account", top.getAccountNumber(), top.getOwner().getName(), top.getBalance());
         }
     }
 

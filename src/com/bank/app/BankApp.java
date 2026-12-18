@@ -31,6 +31,8 @@ public class BankApp {
             System.out.println("11. Open Fixed Deposit");
             System.out.println("12. Close Fixed Deposit");
             System.out.println("13. Freeze / Unfreeze Account");
+            System.out.println("14. Search Customers / Portfolio");
+            System.out.println("15. Bank Analytics");
             System.out.println("0. Exit");
 
             int choice = readInt(sc, "Enter choice: ");
@@ -48,6 +50,8 @@ public class BankApp {
                 case 11: openFixedDeposit(sc, bank); break;
                 case 12: closeFixedDeposit(sc, bank); break;
                 case 13: freezeOrUnfreeze(sc, bank); break;
+                case 14: searchAndPortfolio(sc, bank); break;
+                case 15: bank.displayBankSummary(); break;
                 case 0:
                     System.out.println("Thank you for banking with Java Bank. Goodbye.");
                     return;
@@ -192,6 +196,51 @@ public class BankApp {
         }
         if (st == Status.SUCCESS) System.out.println("Account is now " + (acc.isFrozen() ? "FROZEN" : "ACTIVE"));
         else System.out.println(Status.getMessage(st));
+    }
+
+    static void searchAndPortfolio(Scanner sc, Bank bank) {
+        String q = readText(sc, "Search by ID, name or phone: ");
+        Customer[] hits = bank.searchCustomers(q);
+        if (hits.length == 0) {
+            System.out.println("No matching customers.");
+            return;
+        }
+        System.out.printf("%-8s %-22s %-12s %10s%n", "CustID", "Name", "Phone", "Accounts");
+        for (Customer c : hits) {
+            System.out.printf("%-8d %-22s %-12s %10d%n", c.getCustomerId(), c.getName(), c.getPhone(), bank.countAccountsOf(c.getCustomerId()));
+        }
+        Customer target;
+        if (hits.length == 1) {
+            target = hits[0];
+        } else {
+            int id = readInt(sc, "Enter customer ID to view portfolio: ");
+            target = bank.findCustomer(id);
+            if (target == null) {
+                System.out.println(Status.getMessage(Status.CUSTOMER_NOT_FOUND));
+                return;
+            }
+        }
+        showPortfolio(bank, target);
+    }
+
+    static void showPortfolio(Bank bank, Customer cust) {
+        System.out.println("----------- CUSTOMER PORTFOLIO -----------");
+        System.out.println("Customer : " + cust.getName() + " (ID " + cust.getCustomerId() + ")");
+        System.out.println("Phone    : " + cust.getPhone() + " | Email: " + cust.getEmail());
+        System.out.println("Address  : " + cust.getAddress());
+        Account[] accs = bank.getAccountsOf(cust.getCustomerId());
+        if (accs.length == 0) {
+            System.out.println("No accounts yet.");
+            return;
+        }
+        System.out.printf("%-9s %-13s %12s  %-8s%n", "AccNo", "Type", "Balance", "Status");
+        double net = 0;
+        for (Account acc : accs) {
+            String status = !acc.isActive() ? "Closed" : (acc.isFrozen() ? "Frozen" : "Active");
+            System.out.printf("%-9d %-13s %12.2f  %-8s%n", acc.getAccountNumber(), acc.getAccountType(), acc.getBalance(), status);
+            if (acc.isActive()) net += acc.getBalance();
+        }
+        System.out.printf("Net balance (active accounts): %.2f%n", net);
     }
 
     static void printResult(int st, Bank bank) {

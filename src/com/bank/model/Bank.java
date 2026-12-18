@@ -156,14 +156,26 @@ public class Bank {
         return out;
     }
 
-    public int applyMonthlyInterest() {
-        int credited = 0;
+    public Account[] interestEligible() {
+        Account[] hits = new Account[accountCount];
+        int n = 0;
         for (int i = 0; i < accountCount; i++) {
             Account acc = accounts[i];
-            if (acc.isActive() && acc instanceof InterestBearing) {
-                InterestBearing ib = (InterestBearing) acc;
-                if (ib.addInterest() == Status.SUCCESS) credited++;
-            }
+            if (!acc.isActive() || !(acc instanceof InterestBearing)) continue;
+            if (acc instanceof FixedDepositAccount && ((FixedDepositAccount) acc).isMatured()) continue;
+            hits[n++] = acc;
+        }
+        Account[] res = new Account[n];
+        for (int i = 0; i < n; i++) res[i] = hits[i];
+        return res;
+    }
+
+    public int applyMonthlyInterest() {
+        int credited = 0;
+        Account[] eligible = interestEligible();
+        for (int i = 0; i < eligible.length; i++) {
+            InterestBearing ib = (InterestBearing) eligible[i];
+            if (ib.addInterest() == Status.SUCCESS) credited++;
         }
         return credited;
     }

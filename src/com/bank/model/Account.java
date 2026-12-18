@@ -110,6 +110,20 @@ public abstract class Account implements Reportable {
         transactions[txnCount++] = txn;
     }
 
+    public Transaction[] filterTransactions(int type, double minAmount) {
+        Transaction[] out = new Transaction[txnCount];
+        int n = 0;
+        for (int i = 0; i < txnCount; i++) {
+            Transaction t = transactions[i];
+            if (type != 0 && t.getType() != type) continue;
+            if (t.getAmount() < minAmount) continue;
+            out[n++] = t;
+        }
+        Transaction[] res = new Transaction[n];
+        for (int i = 0; i < n; i++) res[i] = out[i];
+        return res;
+    }
+
     public Transaction[] getLastTransactions(int n) {
         if (n > txnCount) n = txnCount;
         if (n < 0) n = 0;

@@ -31,6 +31,19 @@ public final class Transaction {
         this.remark = (remark == null || remark.trim().isEmpty()) ? "-" : remark;
     }
 
+    public Transaction(int txnId, int type, double amount, double balanceAfter, String timestamp, String remark) {
+        this.txnId = txnId;
+        this.type = type;
+        this.amount = amount;
+        this.balanceAfter = balanceAfter;
+        this.timestamp = timestamp;
+        this.remark = (remark == null || remark.trim().isEmpty()) ? "-" : remark;
+    }
+
+    public static void syncCounter(int lastId) {
+        if (lastId >= txnCounter) txnCounter = lastId + 1;
+    }
+
     public int getTxnId() { return txnId; }
 
     public int getType() { return type; }

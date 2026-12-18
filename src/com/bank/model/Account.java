@@ -26,6 +26,18 @@ public abstract class Account implements Reportable {
         addTransaction(new Transaction(Transaction.DEPOSIT, openingBalance, balance, "Account opened"));
     }
 
+    public Account(int accountNumber, Customer owner, double balance, boolean active, boolean frozen) {
+        this.accountNumber = accountNumber;
+        this.owner = owner;
+        this.balance = balance;
+        this.active = active;
+        this.frozen = frozen;
+    }
+
+    public static void syncCounter(int lastAccNo) {
+        if (lastAccNo >= accountCounter) accountCounter = lastAccNo + 1;
+    }
+
     public abstract String getAccountType();
 
     public abstract double getMinimumBalance();
@@ -99,6 +111,10 @@ public abstract class Account implements Reportable {
     protected void debit(double amount, int type, String remark) {
         balance -= amount;
         addTransaction(new Transaction(type, amount, balance, remark));
+    }
+
+    public void restoreTransaction(Transaction txn) {
+        addTransaction(txn);
     }
 
     // shifts older entries out so only the latest MAX_TXN stay stored

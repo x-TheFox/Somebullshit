@@ -18,6 +18,24 @@ public class Bank {
         this.bankName = Validator.isNotEmpty(bankName) ? bankName.trim() : "Java Bank";
     }
 
+    public String getBankName() { return bankName; }
+
+    public int getCustomerCount() { return customerCount; }
+
+    public int getAccountCount() { return accountCount; }
+
+    public Customer[] getCustomers() {
+        Customer[] out = new Customer[customerCount];
+        for (int i = 0; i < customerCount; i++) out[i] = customers[i];
+        return out;
+    }
+
+    public Account[] getAccounts() {
+        Account[] out = new Account[accountCount];
+        for (int i = 0; i < accountCount; i++) out[i] = accounts[i];
+        return out;
+    }
+
     public int addCustomer(Customer c) {
         if (c == null) return Status.INVALID_INPUT;
         if (!Validator.isValidName(c.getName()) || !Validator.isValidPhone(c.getPhone())
@@ -238,6 +256,23 @@ public class Bank {
     }
 
     public Account getLastCreatedAccount() { return lastCreatedAccount; }
+
+    public void clearAll() {
+        customers = new Customer[5];
+        customerCount = 0;
+        accounts = new Account[5];
+        accountCount = 0;
+        lastCreatedAccount = null;
+    }
+
+    public void restoreCustomer(Customer c) {
+        if (customerCount == customers.length) expandCustomers();
+        customers[customerCount++] = c;
+    }
+
+    public void restoreAccount(Account a) {
+        addAccount(a);
+    }
 
     private void expandCustomers() {
         Customer[] bigger = new Customer[customers.length * 2];

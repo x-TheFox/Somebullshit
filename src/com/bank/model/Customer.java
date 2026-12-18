@@ -24,6 +24,18 @@ public class Customer {
         this(name, phone, "notprovided@gmail.com", new Address("NA", "NA", "NA", "NA"));
     }
 
+    public Customer(int id, String name, String phone, String email, Address address) {
+        customerId = id;
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.address = address;
+    }
+
+    public static void syncCounter(int lastId) {
+        if (lastId >= idCounter) idCounter = lastId + 1;
+    }
+
     public int getCustomerId() { return customerId; }
 
     public String getName() { return name; }

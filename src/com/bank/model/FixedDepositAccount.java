@@ -18,6 +18,15 @@ public class FixedDepositAccount extends Account implements InterestBearing {
         this.tenureMonths = tenureMonths;
     }
 
+    public FixedDepositAccount(int accNo, Customer owner, double balance, boolean active, boolean frozen,
+                               int tenureMonths, int monthsCompleted, boolean matured, double interestCredited) {
+        super(accNo, owner, balance, active, frozen);
+        this.tenureMonths = tenureMonths;
+        this.monthsCompleted = monthsCompleted;
+        this.matured = matured;
+        this.interestCredited = interestCredited;
+    }
+
     @Override
     public String getAccountType() { return "Fixed Deposit"; }
 

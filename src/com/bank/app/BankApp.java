@@ -7,6 +7,8 @@ import com.bank.model.Customer;
 import com.bank.model.FixedDepositAccount;
 import com.bank.model.InterestBearing;
 import com.bank.model.Transaction;
+import com.bank.util.BankStorage;
+import com.bank.util.DemoData;
 import com.bank.util.Status;
 import java.io.File;
 import java.io.FileWriter;
@@ -19,6 +21,13 @@ public class BankApp {
     public static void main(String[] args) {
         Bank bank = new Bank("Java Bank");
         Scanner sc = new Scanner(System.in);
+
+        for (String arg : args) {
+            if (arg.equals("--demo")) {
+                DemoData.loadInto(bank);
+                System.out.println("Demo data loaded: " + bank.getCustomerCount() + " customers, " + bank.getAccountCount() + " accounts.");
+            }
+        }
 
         while (true) {
             System.out.println();
@@ -40,6 +49,9 @@ public class BankApp {
             System.out.println("15. Bank Analytics");
             System.out.println("16. Filter Transactions");
             System.out.println("17. Export Statement to File");
+            System.out.println("18. Save Bank Data");
+            System.out.println("19. Load Bank Data");
+            System.out.println("20. Load Demo Data");
             System.out.println("0. Exit");
 
             int choice = readInt(sc, "Enter choice: ");
@@ -61,8 +73,11 @@ public class BankApp {
                 case 15: bank.displayBankSummary(); break;
                 case 16: filterTransactions(sc, bank); break;
                 case 17: exportMenu(sc, bank); break;
+                case 18: saveData(bank); break;
+                case 19: loadData(bank); break;
+                case 20: loadDemo(bank); break;
                 case 0:
-                    System.out.println("Thank you for banking with Java Bank. Goodbye.");
+                    System.out.println("Thank you for banking with " + bank.getBankName() + ". Goodbye.");
                     return;
                 default:
                     System.out.println("Invalid choice, try again.");
@@ -220,6 +235,27 @@ public class BankApp {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    static void saveData(Bank bank) {
+        if (BankStorage.save(bank, "data/bank_data.txt")) {
+            System.out.println("Data saved to data/bank_data.txt");
+        }
+    }
+
+    static void loadData(Bank bank) {
+        if (BankStorage.load(bank, "data/bank_data.txt")) {
+            System.out.println("Loaded " + bank.getCustomerCount() + " customers and " + bank.getAccountCount() + " accounts.");
+        }
+    }
+
+    static void loadDemo(Bank bank) {
+        if (bank.getCustomerCount() > 0) {
+            System.out.println("Bank already has customers. Demo data loads only into an empty bank.");
+            return;
+        }
+        DemoData.loadInto(bank);
+        System.out.println("Demo data loaded: " + bank.getCustomerCount() + " customers, " + bank.getAccountCount() + " accounts.");
     }
 
     static void closeAccount(Scanner sc, Bank bank) {

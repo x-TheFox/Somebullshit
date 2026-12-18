@@ -12,6 +12,10 @@ public class SavingsAccount extends Account implements InterestBearing {
         super(owner, openingBalance);
     }
 
+    public SavingsAccount(int accNo, Customer owner, double balance, boolean active, boolean frozen) {
+        super(accNo, owner, balance, active, frozen);
+    }
+
     @Override
     public String getAccountType() { return "Savings"; }
 

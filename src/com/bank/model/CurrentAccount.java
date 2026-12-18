@@ -9,6 +9,10 @@ public class CurrentAccount extends Account {
         super(owner, openingBalance);
     }
 
+    public CurrentAccount(int accNo, Customer owner, double balance, boolean active, boolean frozen) {
+        super(accNo, owner, balance, active, frozen);
+    }
+
     @Override
     public String getAccountType() { return "Current"; }
 
